@@ -44,6 +44,8 @@
   var vids = [].slice.call(document.querySelectorAll('video[data-bg]'));
   if (window.matchMedia('(max-width:820px) and (orientation:portrait)').matches) {
     vids.forEach(function (v) { if (v.dataset.m) v.src = v.dataset.m; });
+  } else if (window.matchMedia('(max-height:500px)').matches || window.innerWidth * (window.devicePixelRatio || 1) <= 2100) {
+    vids.forEach(function (v) { if (v.dataset.h) v.src = v.dataset.h; });
   }
   if ('IntersectionObserver' in window) {
     var vio = new IntersectionObserver(function (es) {

@@ -38,11 +38,16 @@ def top(r, nav):
 """
 
 
+VV = "4k1"  # Video-Version: bei neuen Videodateien hochzählen
+
+
 def vsec(video, cls, inner, r, eager=False):
     # 2K-Endrender: Handy hochkant bekommt einen eigenen Ausschnitt in voller Höhe (nie verkleinern)
-    m = f' data-m="{r}assets/video/{video}-m.mp4"' if (ROOT / "assets" / "video" / f"{video}-m.mp4").exists() else ""
+    # 4K (28.11.2026): Desktop 3840, kleine Bildschirme quer -h (1920), Handy hochkant -m (1440x1920 Ausschnitt); ?v= gegen alten Cache
+    vd = ROOT / "assets" / "video"
+    m = "".join(f' data-{k}="{r}assets/video/{video}-{k}.mp4?v={VV}"' for k in ("m", "h") if (vd / f"{video}-{k}.mp4").exists())
     return f"""<section class="vsec {cls}">
-  <video data-bg muted loop playsinline preload="{'auto' if eager else 'none'}" {'autoplay ' if eager else ''}poster="{r}assets/img/{video}.jpg" src="{r}assets/video/{video}.mp4"{m}></video>
+  <video data-bg muted loop playsinline preload="{'auto' if eager else 'none'}" {'autoplay ' if eager else ''}poster="{r}assets/img/{video}.jpg?v={VV}" src="{r}assets/video/{video}.mp4?v={VV}"{m}></video>
   <div class="txt rv">{inner}</div>
   <button class="pause" type="button" aria-pressed="false" aria-label="Video anhalten"></button>
 </section>
@@ -209,14 +214,14 @@ index += """<main>
 <div class="brandline"><h1>NANIWA</h1><p>Ramen &amp; Sushi im japanischen Viertel, seit 1986</p></div>
 <section class="choose" aria-label="Restaurant wählen">
   <a class="side" href="noodles/">
-    <video data-bg muted loop playsinline autoplay preload="auto" poster="assets/img/n-anrichten.jpg" src="assets/video/n-anrichten.mp4"></video>
+    <video data-bg muted loop playsinline autoplay preload="auto" poster="assets/img/n-anrichten.jpg?v={VV}" src="assets/video/n-anrichten-h.mp4?v={VV}" data-m="assets/video/n-anrichten-m.mp4?v={VV}"></video>
     <span class="jp" lang="ja">ラーメン</span>
     <h2>Noodles<br>&amp; Soups</h2>
     <p>Frische, handgemachte Nudelsuppen in einem der ältesten japanischen Noodle-Restaurants in Düsseldorf.</p>
     <div class="row"><span class="pill lime">Zu den Nudeln</span><span class="status" data-status="noodles"></span></div>
   </a>
   <a class="side" href="sushi/">
-    <video data-bg muted loop playsinline autoplay preload="auto" poster="assets/img/s-original.jpg" src="assets/video/s-original.mp4"></video>
+    <video data-bg muted loop playsinline autoplay preload="auto" poster="assets/img/s-original.jpg?v={VV}" src="assets/video/s-original-h.mp4?v={VV}" data-m="assets/video/s-original-m.mp4?v={VV}"></video>
     <span class="jp" lang="ja">寿司</span>
     <h2>Sushi<br>&amp; More</h2>
     <p>Feinste traditionelle Sushi-Qualität und bester Service im Herzen von Düsseldorf.</p>
@@ -290,7 +295,7 @@ sushi += reviews("sushi")
 sushi += visit("sushi", "NANIWA Sushi &amp; More", "Klosterstraße 68A", "+49 211 83 0 22 22", "+4921183022222", "Reservierung telefonisch", "https://www.google.com/maps/dir/?api=1&destination=Naniwa+Sushi+%26+More+Klosterstra%C3%9Fe+68A+40211+D%C3%BCsseldorf")
 sushi += "</main>\n" + footer("../") + tail("../")
 
-(ROOT / "index.html").write_text(index, encoding="utf-8")
+(ROOT / "index.html").write_text(index.replace("{VV}", VV), encoding="utf-8")
 (ROOT / "noodles" / "index.html").write_text(noodles, encoding="utf-8")
 (ROOT / "sushi" / "index.html").write_text(sushi, encoding="utf-8")
 print("ok")
