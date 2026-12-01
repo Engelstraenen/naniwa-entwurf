@@ -11,7 +11,7 @@ Neue Webseite für NANIWA Düsseldorf (Freund von Eugen, kein Kunde) als Design-
 - Bestätigte Storyboards: `storyboards/sb3_hintergrundvideos.jpg` (wird zuerst gebaut), `sb2_scrollytelling.jpg` (danach). Storyboard 1 abgelehnt.
 
 ## 3. Regeln für dieses Projekt
-- Immer als „Design-Entwurf · nicht die offizielle Seite“ markiert, `noindex`.
+- Seit 01.12.2026 Kundenprojekt (andere Sitzung „WEBSEITE STUDIO“, Commit c461549): kein Entwurfs-Banner, keine Beispiel-Bewertungskarten mehr. Vor jedem Pages-Push `git fetch` + Merge, weil auch andere Sitzungen in dieses Repo pushen.
 - Clips werden neu gerendert: erst kostenlose Entwürfe, 2K-Endrender nur nach Preis + OK.
 - Ab 24.11.2026: Video-Entwürfe auf Dreamina (Seedance 2.5, 720P, Unlimited an), Bilder bis 2K auf Dreamina (GPT Image 2.5 Sunburst), 4K-Standbilder auf sjinn (Nano Banana 2.1). Nur generieren, wo Unlimited an und Preis 0.
 - Preise live 24.11.2026: Dreamina Seedance 2.5 8 s · 720P = Unlimited 0 (sonst 256), 1080P = 624 Dreamina-Credits (Guthaben 53,2K). sjinn MiniMax H3 2K = 150 sjinn-Credits/s (15 s = 2.250, echtes Detail nur ca. 1280–1920 px). Für mehr Auflösung zuerst Dreamina 1080P (nativ, günstiger), nicht MiniMax 2K.
@@ -55,3 +55,4 @@ gh (Engelstraenen) ✅ · sjinn.ai in Chrome ✅ · WordPress naniwa.de ❌ (nur
 - 28.11.2026: Alle Videos der Seite in 4K. Echte Originale (Anrichten, Sushi) nur nachgeschärft; KI-Clips lokal mit Real-ESRGAN x2plus aus 720p/478p/768p auf 3840 hochgerechnet (ehrlich: hochgerechnet, kein natives 4K), Quell-Bildrate bleibt (24 fps nicht auf 30). Desktop 4K, kleine Bildschirme 1920, Handy hochkant 1440×1920, Startseite nur 1920. Eugen zu Tantan-Vergleich: „top“.
 - 01.12.2026: Handy hochkant wie Desktop: Video bildschirmfüllend, Text darüber. Eigene 9:16-Handydatei je Video, Ausschnitt auf der Handlung (X in tools/web_kette.sh: Anrichten 0,5 · Sushi-Original 0,42 · Vorspeisen 0,47 · Tantan 0,4 · Tokusei/Nigiri/Teller/Schlange 0,5). Gestapelte 16:9-Variante mit Text darunter von Eugen abgelehnt („total klein, überall schwarze Flächen“). Videodatei wird einmal per Skript gesetzt (Safari startete sonst nicht).
 - 01.12.2026: Schlange neu als V3d: Dreamina Seedance 2.5 720p 15 s, bezahlt 360 Credits (Video-Unlimited abgelaufen, Eugens OK „720p paid“), lokal auf 4K, schwarzer Schleier Stufe 29 „mittel“ (Eugen: schwarz passt besser zur Seite als grau), damit es nicht wie echte Aufnahme wirkt. Skript tools/web_kette.sh.
+- 01.12.2026: Stand der anderen Sitzung (ohne Banner/Beispiel-Bewertungen) mit Handy-Fassung zusammengeführt (Merge 76e1c02). Alle 8 Videos: Handy 9:16 AV1/HEVC/H.264 (0,2–1,7 MB AV1), Desktop 3840 AV1/HEVC/H.264 (2,4–9 MB AV1), keine Datei über 14 MB.
