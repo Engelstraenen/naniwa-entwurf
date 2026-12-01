@@ -26,7 +26,6 @@ def head(title, desc, r, cls=""):
 </head>
 <body class="{cls}">
 {BRUSH}
-<div class="draft">Design-Entwurf · nicht die offizielle Seite</div>
 """
 
 
@@ -183,10 +182,6 @@ def reviews(shop):
       {card("Google", g, "")}
       {card("Tripadvisor", t, rank)}
     </div>
-  </div>
-  <div class="in">
-    <div class="voices" data-voices='{json.dumps(SAMPLES[shop], ensure_ascii=False).replace("'", "&#39;")}'></div>
-    <p class="vnote">Beispieltexte zur Gestaltung. Hier erscheinen nach der Anbindung die echten Google-Bewertungen.</p>
   </div>
   <div class="ticker" aria-hidden="true">
     <div class="band">{track(row1)}</div>
