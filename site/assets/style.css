@@ -240,32 +240,19 @@ footer a:hover{color:var(--white)}
 video[data-bg]::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 video[data-bg]::-webkit-media-controls{display:none!important}
 
-/* Handy + Tablet hochkant (01.12.2026): Video immer GANZ zeigen (16:9, volle Breite), Text darunter, Kopfzeile als Leiste */
+/* Handy + Tablet hochkant (01.12.2026, Eugen: „wie die Desktop-Version“): Video bildschirmfüllend mit Text darüber.
+   Handy lädt eine eigene 9:16-Datei (web_video --hoch), deren Ausschnitt auf der Handlung liegt; keine schwarzen Flächen. */
 @media (max-width:820px) and (orientation:portrait){
-  .draft{position:relative}
-  .top{position:sticky;top:0;bottom:auto;padding:8px var(--pad);align-items:center;background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .25s}
-  .hell .top{background:rgba(255,255,255,.96)}
-  .logo img{width:58px}
+  .vsec video,.choose .side video{object-position:50% 50%}
+  /* Schlange: Leute stehen unten im Bild -> Text oben über die Fassade */
+  .vsec.oben{align-items:flex-start;padding-top:clamp(96px,13vh,130px)}
+  .vsec.oben::before{background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.3) 50%,rgba(0,0,0,0) 75%)}
   [id]{scroll-margin-top:84px}
-  .nav .switch{min-height:44px}
+}
 
-  .vsec{display:block;min-height:0;padding:0 0 clamp(44px,9vw,72px);background:var(--black)}
-  .vsec video,.vsec .still{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;z-index:0}
-  .vsec::before{display:none}
-  .vsec .txt{max-width:none;padding:clamp(20px,5vw,36px) var(--pad) 0}
-  .vsec .pause{top:calc(56.25vw - 56px);bottom:auto;right:12px}
-  .vsec+.vsec{border-top:1px solid rgba(255,255,255,.12)}
-  .vsec h1{font-size:clamp(56px,17vw,140px)}
-  .vsec h2{font-size:clamp(34px,9vw,72px)}
-  .brush-top::after,.brush-bottom::after{display:none}
-
-  .brandline{position:relative;top:auto;padding:clamp(22px,6vw,40px) 16px clamp(18px,5vw,32px)}
-  .brandline h1{font-size:clamp(52px,15vw,120px)}
-  .choose{display:block;min-height:0}
-  .choose .side,.choose .side:first-child{display:block;min-height:0;padding:0 0 clamp(30px,8vw,56px)}
-  .choose .side video{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transform:none;filter:none}
-  .choose .side::before{display:none}
-  .choose .side>:not(video){margin-left:var(--pad);margin-right:var(--pad)}
-  .choose .side .jp{display:block;margin-top:clamp(18px,5vw,30px)}
-  .choose .side+.side{border-left:0;border-top:1px solid rgba(255,255,255,.14);padding-bottom:110px}
+/* Handy quer (01.12.2026): Schriftzug der Startseite als eigener Block über den Kacheln, sonst liegt er auf den Kachel-Titeln */
+@media (max-height:500px) and (orientation:landscape){
+  .brandline{position:relative;top:auto;padding:clamp(64px,18vh,84px) 16px 14px;background:var(--black)}
+  .brandline h1{font-size:clamp(40px,7vw,64px)}
+  .brandline p{font-size:15px}
 }

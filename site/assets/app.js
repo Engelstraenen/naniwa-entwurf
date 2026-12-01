@@ -45,9 +45,21 @@
   // 4K nur auf großen Bildschirmen, sonst 1920 (Handy, Laptop, Startseite)
   var vids = [].slice.call(document.querySelectorAll('video[data-bg]'));
   var gross = !window.matchMedia('(max-width:820px), (max-height:500px)').matches && window.innerWidth * (window.devicePixelRatio || 1) > 2100;
+  // data-vm = Handy hochkant (eigene 9:16-Datei, Ausschnitt auf der Handlung), data-vd = Desktop 3840; je .av1 / .hevc / H.264
+  var mobil = window.matchMedia('(max-width:820px) and (orientation:portrait)').matches;
+  var kann = function (t) { try { return document.createElement('video').canPlayType(t); } catch (e) { return ''; } };
+  var endung = kann('video/mp4; codecs="av01.0.08M.08"') === 'probably' ? '.av1' : (kann('video/mp4; codecs="hvc1.1.6.L150.B0"') ? '.hevc' : '');
+  var quelle = function (v) {
+    var q = v.dataset.q || '';
+    if (mobil && v.dataset.vm) return v.dataset.vm + endung + '.mp4' + q;
+    if (!mobil && v.dataset.vd && !v.hasAttribute('data-start')) return v.dataset.vd + endung + '.mp4' + q;
+    var alt = (gross && v.dataset.k) ? v.dataset.k : (v.dataset.h || v.dataset.k);
+    return alt || (v.dataset.vd ? v.dataset.vd + endung + '.mp4' + q : v.dataset.vm + endung + '.mp4' + q);
+  };
   vids.forEach(function (v) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
-    v.src = (gross && v.dataset.k) ? v.dataset.k : v.dataset.h;
+    if (mobil && v.dataset.pm) v.poster = v.dataset.pm;
+    v.src = quelle(v);
     if (v.hasAttribute('data-eager')) { v.preload = 'auto'; v.load(); }
   });
   var knopf = function (v, an) {

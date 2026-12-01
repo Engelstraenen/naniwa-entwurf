@@ -38,20 +38,30 @@ def top(r, nav):
 """
 
 
-VV = "4k2"  # Video-Version: bei neuen Videodateien hochzählen
+VV = "4k4"  # Video-Version: bei neuen Videodateien hochzählen
 
 
 def vdata(video, r):
-    """Video-Quellen ohne festes src (sonst startet Safari das Video nicht, wenn das Skript tauscht):
-    data-h = 1920 (Handy, Laptop, H.264 Level 4.0), data-k = 4K (große Bildschirme). app.js wählt und startet."""
+    """Video-Quellen ohne festes src (sonst startet Safari das Video nicht, wenn das Skript tauscht); app.js wählt und startet.
+    tools/web_kette.sh (web_video.py, Masterfile V2.96): data-vm = Handy hochkant 1080×1920 (9:16-Ausschnitt auf die Handlung),
+    data-vd = Desktop 3840; Dateien <basis>[.av1|.hevc].mp4. Rückfall: data-h = 1920 H.264, data-k = altes 4K H.264."""
     vd = ROOT / "assets" / "video"
-    h = f"{video}-h.mp4" if (vd / f"{video}-h.mp4").exists() else f"{video}.mp4"
-    k = f' data-k="{r}assets/video/{video}.mp4?v={VV}"' if h != f"{video}.mp4" else ""
-    return f'poster="{r}assets/img/{video}.jpg?v={VV}" data-h="{r}assets/video/{h}?v={VV}"{k}'
+    a = f'poster="{r}assets/img/{video}.jpg?v={VV}"'
+    if (vd / f"{video}-m.mp4").exists():
+        a += f' data-vm="{r}assets/video/{video}-m"'
+        if (vd / f"{video}-poster-m.webp").exists():
+            a += f' data-pm="{r}assets/video/{video}-poster-m.webp?v={VV}"'
+    if (vd / f"{video}-d.mp4").exists():
+        a += f' data-vd="{r}assets/video/{video}-d"'
+    if (vd / f"{video}-h.mp4").exists():
+        a += f' data-h="{r}assets/video/{video}-h.mp4?v={VV}"'
+    if (vd / f"{video}.mp4").exists() and (vd / f"{video}.mp4").stat().st_size < 20e6:  # Masterfile V2.96: keine Datei > 20 MB
+        a += f' data-k="{r}assets/video/{video}.mp4?v={VV}"'
+    return a + f' data-q="?v={VV}"'
 
 
 def vsec(video, cls, inner, r, eager=False):
-    # 01.12.2026: Handy hochkant zeigt das ganze 16:9-Video oben, Text darunter (style.css); Datei wählt app.js
+    # 01.12.2026: Handy hochkant bildschirmfüllend wie Desktop, eigene 9:16-Datei auf der Handlung (data-vm); Datei wählt app.js
     return f"""<section class="vsec {cls}">
   <video data-bg{' data-eager' if eager else ''} muted loop playsinline preload="none" {vdata(video, r)}></video>
   <div class="txt rv">{inner}</div>
@@ -220,14 +230,14 @@ index += """<main>
 <div class="brandline"><h1>NANIWA</h1><p>Ramen &amp; Sushi im japanischen Viertel, seit 1986</p></div>
 <section class="choose" aria-label="Restaurant wählen">
   <a class="side" href="noodles/">
-    <video data-bg data-eager data-start muted loop playsinline preload="none" poster="assets/img/n-anrichten.jpg?v={VV}" data-h="assets/video/n-anrichten-h.mp4?v={VV}"></video>
+    <video data-bg data-eager data-start muted loop playsinline preload="none" {VDATA_N}></video>
     <span class="jp" lang="ja">ラーメン</span>
     <h2>Noodles<br>&amp; Soups</h2>
     <p>Frische, handgemachte Nudelsuppen in einem der ältesten japanischen Noodle-Restaurants in Düsseldorf.</p>
     <div class="row"><span class="pill lime">Zu den Nudeln</span><span class="status" data-status="noodles"></span></div>
   </a>
   <a class="side" href="sushi/">
-    <video data-bg data-eager data-start muted loop playsinline preload="none" poster="assets/img/s-original.jpg?v={VV}" data-h="assets/video/s-original-h.mp4?v={VV}"></video>
+    <video data-bg data-eager data-start muted loop playsinline preload="none" {VDATA_S}></video>
     <span class="jp" lang="ja">寿司</span>
     <h2>Sushi<br>&amp; More</h2>
     <p>Feinste traditionelle Sushi-Qualität und bester Service im Herzen von Düsseldorf.</p>
@@ -255,7 +265,7 @@ noodles += vsec("n-tantan", "", """<span class="jp" lang="ja">担々麺</span>
 noodles += vsec("n-tokusei", "", """<span class="jp" lang="ja">特製味噌</span>
     <h2>Tokusei Miso.<br>Die Spezialität des Hauses.</h2>
     <p class="body">Täglich frisch aufgesetzte Miso-Brühe, wellige Miso-Nudeln und obendrauf frisch im Wok gebratenes Gemüse mit Schweinehack und einer Prise Chili.</p>""", "../")
-noodles += vsec("n-schlange-v3c", "brush-bottom", """<span class="jp" lang="ja">ようこそ</span>
+noodles += vsec("n-schlange-v3d", "brush-bottom oben", """<span class="jp" lang="ja">ようこそ</span>
     <h2>Keine Reservierung.<br>Die Schlange lohnt sich.</h2>
     <p class="body">Nicht selten bildet sich vor unserer Tür eine Warteschlange. Trotz kleiner Wartezeit finden wir bestimmt einen Platz für euch.</p>""", "../")
 noodles += """<section class="quote">
@@ -301,7 +311,7 @@ sushi += reviews("sushi")
 sushi += visit("sushi", "NANIWA Sushi &amp; More", "Klosterstraße 68A", "+49 211 83 0 22 22", "+4921183022222", "Reservierung telefonisch", "https://www.google.com/maps/dir/?api=1&destination=Naniwa+Sushi+%26+More+Klosterstra%C3%9Fe+68A+40211+D%C3%BCsseldorf")
 sushi += "</main>\n" + footer("../") + tail("../")
 
-(ROOT / "index.html").write_text(index.replace("{VV}", VV), encoding="utf-8")
+(ROOT / "index.html").write_text(index.replace("{VDATA_N}", vdata("n-anrichten", "")).replace("{VDATA_S}", vdata("s-original", "")).replace("{VV}", VV), encoding="utf-8")
 (ROOT / "noodles" / "index.html").write_text(noodles, encoding="utf-8")
 (ROOT / "sushi" / "index.html").write_text(sushi, encoding="utf-8")
 print("ok")
