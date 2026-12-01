@@ -38,16 +38,22 @@ def top(r, nav):
 """
 
 
-VV = "4k1"  # Video-Version: bei neuen Videodateien hochzählen
+VV = "4k2"  # Video-Version: bei neuen Videodateien hochzählen
+
+
+def vdata(video, r):
+    """Video-Quellen ohne festes src (sonst startet Safari das Video nicht, wenn das Skript tauscht):
+    data-h = 1920 (Handy, Laptop, H.264 Level 4.0), data-k = 4K (große Bildschirme). app.js wählt und startet."""
+    vd = ROOT / "assets" / "video"
+    h = f"{video}-h.mp4" if (vd / f"{video}-h.mp4").exists() else f"{video}.mp4"
+    k = f' data-k="{r}assets/video/{video}.mp4?v={VV}"' if h != f"{video}.mp4" else ""
+    return f'poster="{r}assets/img/{video}.jpg?v={VV}" data-h="{r}assets/video/{h}?v={VV}"{k}'
 
 
 def vsec(video, cls, inner, r, eager=False):
-    # 2K-Endrender: Handy hochkant bekommt einen eigenen Ausschnitt in voller Höhe (nie verkleinern)
-    # 4K (28.11.2026): Desktop 3840, kleine Bildschirme quer -h (1920), Handy hochkant -m (1440x1920 Ausschnitt); ?v= gegen alten Cache
-    vd = ROOT / "assets" / "video"
-    m = "".join(f' data-{k}="{r}assets/video/{video}-{k}.mp4?v={VV}"' for k in ("m", "h") if (vd / f"{video}-{k}.mp4").exists())
+    # 01.12.2026: Handy hochkant zeigt das ganze 16:9-Video oben, Text darunter (style.css); Datei wählt app.js
     return f"""<section class="vsec {cls}">
-  <video data-bg muted loop playsinline preload="{'auto' if eager else 'none'}" {'autoplay ' if eager else ''}poster="{r}assets/img/{video}.jpg?v={VV}" src="{r}assets/video/{video}.mp4?v={VV}"{m}></video>
+  <video data-bg{' data-eager' if eager else ''} muted loop playsinline preload="none" {vdata(video, r)}></video>
   <div class="txt rv">{inner}</div>
   <button class="pause" type="button" aria-pressed="false" aria-label="Video anhalten"></button>
 </section>
@@ -214,14 +220,14 @@ index += """<main>
 <div class="brandline"><h1>NANIWA</h1><p>Ramen &amp; Sushi im japanischen Viertel, seit 1986</p></div>
 <section class="choose" aria-label="Restaurant wählen">
   <a class="side" href="noodles/">
-    <video data-bg muted loop playsinline autoplay preload="auto" poster="assets/img/n-anrichten.jpg?v={VV}" src="assets/video/n-anrichten-h.mp4?v={VV}" data-m="assets/video/n-anrichten-m.mp4?v={VV}"></video>
+    <video data-bg data-eager data-start muted loop playsinline preload="none" poster="assets/img/n-anrichten.jpg?v={VV}" data-h="assets/video/n-anrichten-h.mp4?v={VV}"></video>
     <span class="jp" lang="ja">ラーメン</span>
     <h2>Noodles<br>&amp; Soups</h2>
     <p>Frische, handgemachte Nudelsuppen in einem der ältesten japanischen Noodle-Restaurants in Düsseldorf.</p>
     <div class="row"><span class="pill lime">Zu den Nudeln</span><span class="status" data-status="noodles"></span></div>
   </a>
   <a class="side" href="sushi/">
-    <video data-bg muted loop playsinline autoplay preload="auto" poster="assets/img/s-original.jpg?v={VV}" src="assets/video/s-original-h.mp4?v={VV}" data-m="assets/video/s-original-m.mp4?v={VV}"></video>
+    <video data-bg data-eager data-start muted loop playsinline preload="none" poster="assets/img/s-original.jpg?v={VV}" data-h="assets/video/s-original-h.mp4?v={VV}"></video>
     <span class="jp" lang="ja">寿司</span>
     <h2>Sushi<br>&amp; More</h2>
     <p>Feinste traditionelle Sushi-Qualität und bester Service im Herzen von Düsseldorf.</p>

@@ -41,29 +41,65 @@
 
   // Videos: nur abspielen, wenn sichtbar; Pause-Knopf; weniger Bewegung respektieren
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Datei EINMAL vor dem ersten Laden festlegen (kein nachträgliches Tauschen, sonst startet Safari/iPhone nicht):
+  // 4K nur auf großen Bildschirmen, sonst 1920 (Handy, Laptop, Startseite)
   var vids = [].slice.call(document.querySelectorAll('video[data-bg]'));
-  if (window.matchMedia('(max-width:820px) and (orientation:portrait)').matches) {
-    vids.forEach(function (v) { if (v.dataset.m) v.src = v.dataset.m; });
-  } else if (window.matchMedia('(max-height:500px)').matches || window.innerWidth * (window.devicePixelRatio || 1) <= 2100) {
-    vids.forEach(function (v) { if (v.dataset.h) v.src = v.dataset.h; });
-  }
+  var gross = !window.matchMedia('(max-width:820px), (max-height:500px)').matches && window.innerWidth * (window.devicePixelRatio || 1) > 2100;
+  vids.forEach(function (v) {
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.src = (gross && v.dataset.k) ? v.dataset.k : v.dataset.h;
+    if (v.hasAttribute('data-eager')) { v.preload = 'auto'; v.load(); }
+  });
+  var knopf = function (v, an) {
+    var b = v.parentElement.querySelector('.pause');
+    if (!b) return;
+    b.setAttribute('aria-pressed', an ? 'false' : 'true');
+    b.setAttribute('aria-label', an ? 'Video anhalten' : 'Video abspielen');
+  };
+  var spiel = function (v) {
+    var p = v.play();
+    if (p && p.catch) p.catch(function (e) {
+      // z. B. iPhone im Stromsparmodus: kein Autoplay → Knopf zeigt „Abspielen“, Tippen startet
+      if (e && e.name === 'NotAllowedError') { v.dataset.userPaused = '1'; knopf(v, false); }
+    });
+  };
+  vids.forEach(function (v) {
+    v.addEventListener('playing', function () { knopf(v, true); });
+  });
   if ('IntersectionObserver' in window) {
+    // nächstes Video schon eine Bildschirmhöhe vorher laden, damit es sofort und ohne Stocken läuft
+    var pio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var v = e.target;
+        if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+        pio.unobserve(v);
+      });
+    }, { rootMargin: '100% 0px' });
     var vio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target;
-        if (e.isIntersecting && !still && !v.dataset.userPaused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-        else v.pause();
+        if (e.isIntersecting && !still && !v.dataset.userPaused) spiel(v);
+        else if (!e.isIntersecting) v.pause();
       });
-    }, { threshold: 0.2 });
-    vids.forEach(function (v) { vio.observe(v); });
+    }, { threshold: 0.25 });
+    vids.forEach(function (v) { pio.observe(v); vio.observe(v); });
+  } else {
+    vids.forEach(function (v) { if (!still) spiel(v); });
   }
+  var umschalten = function (v) {
+    if (v.paused) { delete v.dataset.userPaused; spiel(v); knopf(v, true); }
+    else { v.dataset.userPaused = '1'; v.pause(); knopf(v, false); }
+  };
   document.querySelectorAll('.pause').forEach(function (b) {
     b.addEventListener('click', function () {
       var v = b.parentElement.querySelector('video');
-      if (!v) return;
-      if (v.paused) { delete v.dataset.userPaused; v.play(); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Video anhalten'); }
-      else { v.dataset.userPaused = '1'; v.pause(); b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Video abspielen'); }
+      if (v) umschalten(v);
     });
+  });
+  // Tippen aufs Video (nicht auf der Startseite, dort ist es ein Link) startet/stoppt es
+  document.querySelectorAll('.vsec video[data-bg]').forEach(function (v) {
+    v.addEventListener('click', function () { umschalten(v); });
   });
 
   // Kopfzeile auf hellen Bereichen dunkel schalten
