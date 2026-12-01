@@ -22,7 +22,7 @@ def head(title, desc, r, cls=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{r}assets/style.css">
+<link rel="stylesheet" href="{r}assets/style.css?v={VV}">
 </head>
 <body class="{cls}">
 {BRUSH}
@@ -82,8 +82,8 @@ def footer(r):
 
 
 def tail(r, menu=True):
-    m = f'<script src="{r}assets/menu-data.js"></script>\n' if menu else ""
-    return f"""{m}<script src="{r}assets/app.js"></script>
+    m = f'<script src="{r}assets/menu-data.js?v={VV}"></script>\n' if menu else ""
+    return f"""{m}<script src="{r}assets/app.js?v={VV}"></script>
 </body>
 </html>
 """
