@@ -1,4 +1,4 @@
-/* NANIWA – Design-Entwurf. Öffnungszeiten, Videos, Speisekarte. */
+/* NANIWA – Öffnungszeiten, Videos, Speisekarte. */
 (function () {
   // Öffnungszeiten: Index 0 = Sonntag … 6 = Samstag, Zeiten in Minuten ab Mitternacht (Europe/Berlin)
   var H = {
