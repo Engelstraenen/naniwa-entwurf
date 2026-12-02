@@ -58,9 +58,9 @@
   };
   vids.forEach(function (v) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
-    if (mobil && v.dataset.pm) v.poster = v.dataset.pm;
     v.src = quelle(v);
-    if (v.hasAttribute('data-eager')) { v.preload = 'auto'; v.load(); }
+    // Handy: alle Videos sofort laden (je ca. 1 MB), damit beim Hinscrollen kein Standbild/Warten zu sehen ist
+    if (mobil || v.hasAttribute('data-eager')) { v.preload = 'auto'; v.load(); }
   });
   var knopf = function (v, an) {
     var b = v.parentElement.querySelector('.pause');
@@ -71,10 +71,23 @@
   var spiel = function (v) {
     var p = v.play();
     if (p && p.catch) p.catch(function (e) {
-      // z. B. iPhone im Stromsparmodus: kein Autoplay → Knopf zeigt „Abspielen“, Tippen startet
-      if (e && e.name === 'NotAllowedError') { v.dataset.userPaused = '1'; knopf(v, false); }
+      // z. B. iPhone im Stromsparmodus: kein Autoplay → beim ersten Antippen der Seite starten alle (entsperren)
+      if (e && e.name === 'NotAllowedError') { v.dataset.gesperrt = '1'; knopf(v, false); }
     });
   };
+  // Erstes Antippen/Klicken irgendwo = Nutzer-Geste → gesperrte Videos starten (sichtbare laufen weiter, andere warten geladen)
+  var gesten = ['touchend', 'pointerup', 'click', 'keydown'];
+  var entsperren = function () {
+    // nur im Sperr-Modus: dann ALLE Videos einmal in der Geste starten (schaltet jedes einzeln frei), unsichtbare gleich wieder pausieren
+    if (!vids.some(function (v) { return v.dataset.gesperrt; })) return;
+    vids.forEach(function (v) {
+      if (v.dataset.userPaused) return;
+      var r = v.getBoundingClientRect(), sicht = r.bottom > 0 && r.top < window.innerHeight;
+      var p = v.play();
+      if (p && p.then) p.then(function () { delete v.dataset.gesperrt; if (!sicht) v.pause(); }).catch(function () {});
+    });
+  };
+  gesten.forEach(function (g) { document.addEventListener(g, entsperren, { capture: true, passive: true }); });
   vids.forEach(function (v) {
     v.addEventListener('playing', function () { knopf(v, true); });
   });
@@ -91,13 +104,14 @@
     var vio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target;
-        if (e.isIntersecting && !still && !v.dataset.userPaused) spiel(v);
+        // Eugen 02.12.2026: Hintergrundvideos laufen IMMER (auch bei „Bewegung reduzieren“ am Handy); Pause-Knopf bleibt
+        if (e.isIntersecting && !v.dataset.userPaused) spiel(v);
         else if (!e.isIntersecting) v.pause();
       });
     }, { threshold: 0.25 });
     vids.forEach(function (v) { pio.observe(v); vio.observe(v); });
   } else {
-    vids.forEach(function (v) { if (!still) spiel(v); });
+    vids.forEach(function (v) { spiel(v); });
   }
   var umschalten = function (v) {
     if (v.paused) { delete v.dataset.userPaused; spiel(v); knopf(v, true); }

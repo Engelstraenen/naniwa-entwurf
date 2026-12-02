@@ -256,3 +256,5 @@ video[data-bg]::-webkit-media-controls{display:none!important}
   .brandline h1{font-size:clamp(40px,7vw,64px)}
   .brandline p{font-size:15px}
 }
+/* Standbild = erstes Bild der jeweiligen Videodatei, als Hintergrund schon im ersten Bildaufbau (kein versetztes Poster) */
+video[data-bg]{background-color:#000;background-position:center;background-size:cover;background-repeat:no-repeat}
